@@ -49,7 +49,7 @@
   /* Launcher Button */
   .rbs-chat-launcher {
     position: fixed;
-    bottom: 24px;
+    bottom: 72px;
     right: 24px;
     z-index: 9999;
     display: inline-flex;
@@ -83,7 +83,7 @@
   /* Chat Window */
   .rbs-chat-window {
     position: fixed;
-    bottom: 88px;
+    bottom: 136px;
     right: 24px;
     z-index: 9999;
     width: 380px;
@@ -344,13 +344,13 @@
   @media (max-width: 480px) {
     .rbs-chat-window {
       right: 12px;
-      bottom: 80px;
+      bottom: 128px;
       width: calc(100vw - 24px);
       height: calc(100vh - 104px);
     }
     .rbs-chat-launcher {
       right: 16px;
-      bottom: 16px;
+      bottom: 68px;
     }
   }
 </style>
@@ -519,6 +519,11 @@
       quickActions.querySelectorAll('.rbs-chip').forEach((chip) => {
         chip.addEventListener('click', () => sendMessage(chip.dataset.prompt));
       });
+      window.addEventListener('load', () => {
+      setTimeout(() => {
+        toggleChat(true);
+      }, 1500);
+    });
     }
   })();
 </script>
