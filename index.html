@@ -26,6 +26,502 @@
     </form>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Rockwell Business Solutions — Floating AI Chat Widget -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --rbs-bg-deep: #070c1a;
+    --rbs-bg-panel: #0d1426;
+    --rbs-bg-card: #131c33;
+    --rbs-border: rgba(255, 255, 255, 0.09);
+    --rbs-border-gold: rgba(235, 194, 108, 0.35);
+    --rbs-gold-start: #f4d483;
+    --rbs-gold-end: #d9a74a;
+    --rbs-gold-text: #eab962;
+    --rbs-text-main: #f8fafc;
+    --rbs-text-muted: #94a3b8;
+    --rbs-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  /* Launcher Button */
+  .rbs-chat-launcher {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--rbs-gold-start), var(--rbs-gold-end));
+    color: #080d1c;
+    font-family: var(--rbs-font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(217, 167, 74, 0.32), 0 2px 8px rgba(0, 0, 0, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .rbs-chat-launcher:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 34px rgba(217, 167, 74, 0.45), 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .rbs-chat-launcher svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  /* Chat Window */
+  .rbs-chat-window {
+    position: fixed;
+    bottom: 88px;
+    right: 24px;
+    z-index: 9999;
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    height: 550px;
+    max-height: calc(100vh - 115px);
+    display: flex;
+    flex-direction: column;
+    background: var(--rbs-bg-panel);
+    border: 1px solid var(--rbs-border);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03);
+    font-family: var(--rbs-font);
+    color: var(--rbs-text-main);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .rbs-chat-window.rbs-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  /* Header */
+  .rbs-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 100%);
+    border-bottom: 1px solid var(--rbs-border);
+  }
+
+  .rbs-header-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .rbs-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(234, 185, 98, 0.12);
+    border: 1px solid var(--rbs-border-gold);
+    display: grid;
+    place-items: center;
+    color: var(--rbs-gold-text);
+  }
+
+  .rbs-brand-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rbs-gold-text);
+    line-height: 1.2;
+  }
+
+  .rbs-header-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--rbs-text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .rbs-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+  }
+
+  .rbs-close-btn {
+    background: transparent;
+    border: 1px solid var(--rbs-border);
+    color: var(--rbs-text-muted);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .rbs-close-btn:hover {
+    color: var(--rbs-text-main);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Messages Area */
+  .rbs-chat-messages {
+    flex: 1;
+    padding: 18px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+
+  .rbs-chat-messages::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .rbs-chat-messages::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+  }
+
+  .rbs-msg {
+    max-width: 84%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+  }
+
+  .rbs-msg-bot {
+    align-self: flex-start;
+    background: var(--rbs-bg-card);
+    border: 1px solid var(--rbs-border);
+    color: var(--rbs-text-main);
+    border-bottom-left-radius: 4px;
+  }
+
+  .rbs-msg-bot a {
+    color: var(--rbs-gold-text);
+    text-decoration: underline;
+    word-break: break-all;
+  }
+
+  .rbs-msg-user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--rbs-gold-start), var(--rbs-gold-end));
+    color: #080d1c;
+    font-weight: 600;
+    border-bottom-right-radius: 4px;
+  }
+
+  /* Quick Replies */
+  .rbs-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 2px;
+  }
+
+  .rbs-chip {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--rbs-border);
+    color: var(--rbs-text-muted);
+    font-family: var(--rbs-font);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .rbs-chip:hover {
+    border-color: var(--rbs-border-gold);
+    color: var(--rbs-gold-text);
+    background: rgba(234, 185, 98, 0.08);
+  }
+
+  /* Typing Indicator */
+  .rbs-typing {
+    display: inline-flex;
+    gap: 5px;
+    padding: 12px 15px;
+  }
+
+  .rbs-typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rbs-gold-text);
+    opacity: 0.4;
+    animation: rbsPulse 1.2s infinite ease-in-out;
+  }
+
+  .rbs-typing span:nth-child(2) { animation-delay: 0.2s; }
+  .rbs-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes rbsPulse {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(0.85); }
+    40% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* Input Bar */
+  .rbs-chat-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--rbs-bg-deep);
+    border-top: 1px solid var(--rbs-border);
+  }
+
+  .rbs-chat-input {
+    flex: 1;
+    background: var(--rbs-bg-card);
+    border: 1px solid var(--rbs-border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    color: var(--rbs-text-main);
+    font-family: var(--rbs-font);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .rbs-chat-input::placeholder {
+    color: var(--rbs-text-muted);
+  }
+
+  .rbs-chat-input:focus {
+    border-color: var(--rbs-border-gold);
+  }
+
+  .rbs-send-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--rbs-gold-start), var(--rbs-gold-end));
+    color: #080d1c;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  .rbs-send-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .rbs-send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  @media (max-width: 480px) {
+    .rbs-chat-window {
+      right: 12px;
+      bottom: 80px;
+      width: calc(100vw - 24px);
+      height: calc(100vh - 104px);
+    }
+    .rbs-chat-launcher {
+      right: 16px;
+      bottom: 16px;
+    }
+  }
+</style>
+
+<!-- Launcher Button -->
+<button class="rbs-chat-launcher" id="rbsChatLauncher" aria-label="Open chat">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l1.9 5.8L20 10.7l-5 3.8L16.8 21 12 17.3 7.2 21 9 14.5l-5-3.8 6.1-1.9L12 3z"/>
+  </svg>
+  <span>Book or Ask AI</span>
+</button>
+
+<!-- Chat Window -->
+<div class="rbs-chat-window" id="rbsChatWindow" role="dialog" aria-label="Rockwell AI Receptionist">
+  <div class="rbs-chat-header">
+    <div class="rbs-header-info">
+      <div class="rbs-avatar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.8L20 10.7l-5 3.8L16.8 21 12 17.3 7.2 21 9 14.5l-5-3.8 6.1-1.9L12 3z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="rbs-brand-eyebrow">Rockwell Business Solutions</div>
+        <div class="rbs-header-title">
+          AI Receptionist <span class="rbs-status-dot" title="Online"></span>
+        </div>
+      </div>
+    </div>
+    <button class="rbs-close-btn" id="rbsCloseBtn" aria-label="Close chat">✕</button>
+  </div>
+
+  <div class="rbs-chat-messages" id="rbsMessages">
+    <div class="rbs-msg rbs-msg-bot">Welcome to Rockwell Business Solutions. I can answer questions about our automation & offshore agents, or book your 30-minute Bottleneck Diagnostic call.</div>
+    <div class="rbs-quick-actions" id="rbsQuickActions">
+      <button type="button" class="rbs-chip" data-prompt="I'd like to book a Bottleneck Diagnostic call.">Book a Diagnostic Call</button>
+      <button type="button" class="rbs-chip" data-prompt="How does your process work?">See How It Works</button>
+      <button type="button" class="rbs-chip" data-prompt="What does pricing look like?">Pricing</button>
+    </div>
+  </div>
+
+  <form class="rbs-chat-form" id="rbsChatForm">
+    <input
+      type="text"
+      class="rbs-chat-input"
+      id="rbsChatInput"
+      placeholder="Ask a question or pick a time..."
+      autocomplete="off"
+      required
+    />
+    <button type="submit" class="rbs-send-btn" id="rbsSendBtn" aria-label="Send message">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14M13 5l7 7-7 7"/>
+      </svg>
+    </button>
+  </form>
+</div>
+
+<script>
+  (() => {
+    // 1. Replace with your n8n "When chat message received" Chat URL
+    const N8N_CHAT_URL = 'YOUR_N8N_CHAT_URL_HERE';
+
+    const launcher = document.getElementById('rbsChatLauncher');
+    const chatWindow = document.getElementById('rbsChatWindow');
+    const closeBtn = document.getElementById('rbsCloseBtn');
+    const messagesEl = document.getElementById('rbsMessages');
+    const form = document.getElementById('rbsChatForm');
+    const input = document.getElementById('rbsChatInput');
+    const sendBtn = document.getElementById('rbsSendBtn');
+    const quickActions = document.getElementById('rbsQuickActions');
+
+    // Keep one sessionId per browser tab so n8n Simple Memory tracks the conversation
+    let sessionId = sessionStorage.getItem('rbs_chat_session');
+    if (!sessionId) {
+      sessionId = 'rbs_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      sessionStorage.setItem('rbs_chat_session', sessionId);
+    }
+
+    function toggleChat(forceOpen) {
+      const isOpen = typeof forceOpen === 'boolean' ? forceOpen : !chatWindow.classList.contains('rbs-open');
+      chatWindow.classList.toggle('rbs-open', isOpen);
+      if (isOpen) input.focus();
+    }
+
+    launcher.addEventListener('click', () => toggleChat());
+    closeBtn.addEventListener('click', () => toggleChat(false));
+
+    // Safely render text and make URLs clickable
+    function formatMessage(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped.replace(
+        /(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+      );
+    }
+
+    function appendMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = `rbs-msg rbs-msg-${sender}`;
+      if (sender === 'bot') {
+        div.innerHTML = formatMessage(text);
+      } else {
+        div.textContent = text;
+      }
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    }
+
+    function showTyping() {
+      const div = document.createElement('div');
+      div.className = 'rbs-msg rbs-msg-bot rbs-typing';
+      div.innerHTML = '<span></span><span></span><span></span>';
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      if (quickActions) quickActions.remove();
+      appendMessage(trimmed, 'user');
+      input.value = '';
+      sendBtn.disabled = true;
+
+      const typingEl = showTyping();
+
+      try {
+        const response = await fetch(N8N_CHAT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'sendMessage',
+            sessionId: sessionId,
+            chatInput: trimmed
+          })
+        });
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const item = Array.isArray(data) ? data[0] : data;
+        const reply = item.output || item.text || item.message || 'Sorry, I did not receive a response.';
+
+        typingEl.remove();
+        appendMessage(reply, 'bot');
+      } catch (err) {
+        typingEl.remove();
+        appendMessage('Connection issue right now. Please try again in a moment.', 'bot');
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMessage(input.value);
+    });
+
+    if (quickActions) {
+      quickActions.querySelectorAll('.rbs-chip').forEach((chip) => {
+        chip.addEventListener('click', () => sendMessage(chip.dataset.prompt));
+      });
+    }
+  })();
+</script>
   </body>
 </html>
 
